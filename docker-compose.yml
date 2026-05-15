@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - portfolio-db:/app
+    environment:
+      - SYFE_DATA_DIR=/app/data/syfe
+      - DATABASE_URL=sqlite:////app/portfolio.db
+    env_file:
+      - .env
+    restart: unless-stopped
+    network_mode: host   # required so it can reach moomoo OpenD / IBKR on localhost
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  portfolio-db:
